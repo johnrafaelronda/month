@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>For You 💌</title>
+<style>
+  :root{
+    --pink:#ff4d6d;
+    --bg:#fff3f5;
+    --card:#ffffff;
+    --box:#ff8aa8;
+    --ribbon:#ff2e63;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(1200px 800px at 50% -20%, #ffe0e7 0%, transparent 60%) var(--bg);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    overflow:hidden;
+  }
+
+  /* Header */
+  .title{
+    position:fixed; top:22px; left:0; right:0;
+    text-align:center; color:var(--pink);
+    font-size:clamp(20px, 3vw, 28px); font-weight:800;
+    letter-spacing:.5px;
+  }
+
+  /* Gift container */
+  .stage{
+    position:relative; width:320px; height:320px;
+    display:grid; place-items:center;
+    cursor:pointer;
+    user-select:none;
+  }
+  .hint{
+    position:absolute; bottom:16px; left:0; right:0; text-align:center;
+    font-size:14px; color:#9b5867; opacity:.9;
+    animation: float 2.2s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}
+  }
+
+  /* Gift box */
+  .gift{
+    position:relative; width:200px; height:160px;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .box{
+    position:absolute; bottom:0; width:200px; height:130px;
+    background:linear-gradient(180deg, var(--box), #ff6f8f);
+    border-radius:16px;
+    box-shadow:0 18px 40px rgba(255,77,109,.35), inset 0 0 0 3px rgba(255,255,255,.4);
+  }
+  .ribbon-vert, .ribbon-horz{
+    position:absolute; background:var(--ribbon);
+  }
+  .ribbon-vert{ width:24px; height:130px; left:calc(50% - 12px); bottom:0; border-radius:10px;}
+  .ribbon-horz{ height:22px; width:200px; bottom:70px; border-radius:10px;}
+  /* Lid */
+  .lid{
+    position:absolute; bottom:126px; width:220px; height:48px;
+    background:linear-gradient(180deg, #ff92aa, #ff6284);
+    border-radius:14px; left:50%; transform:translateX(-50%);
+    transform-origin:bottom center;
+    box-shadow:0 8px 18px rgba(255,77,109,.32), inset 0 0 0 3px rgba(255,255,255,.45);
+  }
+  .bow{
+    position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+    width:86px; height:38px; display:flex; gap:6px; justify-content:center; align-items:center;
+  }
+  .knot{ width:18px; height:18px; background:var(--ribbon); border-radius:50%;}
+  .loop{ width:28px; height:22px; border:8px solid var(--ribbon); border-radius:22px 22px 4px 22px; transform:rotate(18deg);}
+  .loop.left{ transform:scaleX(-1) rotate(18deg);}
+
+  /* Click effects */
+  .stage:hover .gift{ transform:translateY(-3px); transition:transform .25s;}
+  .opened .lid{ animation: pop-open .6s ease forwards; }
+  @keyframes pop-open{
+    0%{ transform:translateX(-50%) rotate(0deg); }
+    60%{ transform:translate(-65%,-8px) rotate(-22deg); }
+    100%{ transform:translate(-80%,-22px) rotate(-35deg); }
+  }
+  .opened .box{ animation: box-bounce .55s ease; }
+  @keyframes box-bounce{
+    0%{ transform:translateY(0) }
+    50%{ transform:translateY(-8px) }
+    100%{ transform:translateY(0) }
+  }
+
+  /* Letter card */
+  .letter-wrap{
+    position:fixed; inset:0; display:none; place-items:center; backdrop-filter: blur(3px);
+  }
+  .letter{
+    width:min(620px,90vw);
+    background:var(--card);
+    border-radius:22px;
+    padding:28px 26px;
+    box-shadow:0 24px 70px rgba(255,77,109,.35);
+    border:3px solid rgba(255,166,185,.6);
+    transform:translateY(18px) scale(.98);
+    opacity:0;
+  }
+  .letter.show{
+    animation: letter-in .5s ease forwards;
+  }
+  @keyframes letter-in{
+    to{ transform:translateY(0) scale(1); opacity:1; }
+  }
+  .letter h2{
+    margin:0 0 10px; color:var(--pink);
+    font-size:clamp(22px, 3.2vw, 30px);
+  }
+  .letter p{
+    margin:8px 0; line-height:1.6; color:#41363a; font-size:clamp(15px, 2.4vw, 18px);
+  }
+  .sign{ margin-top:14px; color:#9b5867; font-style:italic; }
+  .actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .btn{
+    padding:10px 16px; border:none; border-radius:12px; cursor:pointer;
+    background:var(--pink); color:#fff; font-weight:600; box-shadow:0 6px 18px rgba(255,77,109,.25);
+  }
+  .btn.secondary{ background:#fff; color:var(--pink); border:2px solid var(--pink); }
+
+  /* Confetti */
+  .confetti{
+    position:fixed; top:-12px; width:10px; height:10px; pointer-events:none;
+    will-change: transform, opacity;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  /* Hide gift after open */
+  .hide{ display:none !important; }
+</style>
+</head>
+<body>
+  <div class="title">I have a surprise for you 💝</div>
+
+  <!-- Clickable gift -->
+  <div class="stage" id="stage" aria-label="Open the surprise" role="button" tabindex="0">
+    <div class="gift" id="gift">
+      <div class="lid">
+        <div class="bow">
+          <div class="loop left"></div>
+          <div class="knot"></div>
+          <div class="loop"></div>
+        </div>
+      </div>
+      <div class="box"></div>
+      <div class="ribbon-vert"></div>
+      <div class="ribbon-horz"></div>
+    </div>
+    <div class="hint">Tap the gift to open ✨</div>
+  </div>
+
+  <!-- Letter modal -->
+  <div class="letter-wrap" id="letterWrap" aria-modal="true" role="dialog">
+    <div class="letter" id="letter">
+      <h2>My Love,</h2>
+      <p>
+        Surprise! Happy Monthsary, I love you so much.
+      </p>
+      <p class="sign">— Your Baby</p>
+      <div class="actions">
+        <button class="btn" id="btnConfetti">🎉 Celebrate more</button>
+        <button class="btn secondary" id="btnClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const gift = document.getElementById('gift');
+  const letterWrap = document.getElementById('letterWrap');
+  const letter = document.getElementById('letter');
+  const btnClose = document.getElementById('btnClose');
+  const btnConfetti = document.getElementById('btnConfetti');
+
+  // Confetti burst
+  function confettiBurst(count = 100){
+    for(let i=0;i<count;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      // random start X
+      c.style.left = Math.random()*100 + 'vw';
+      // random size
+      const s = 6 + Math.random()*10;
+      c.style.width = s+'px'; c.style.height = s+'px';
+      // random color
+      const colors = ['#ff4d6d','#ffd166','#06d6a0','#118ab2','#ef476f','#bc6ff1'];
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      // random duration & delay
+      const dur = 2.2 + Math.random()*2.2;
+      const delay = Math.random()*0.4;
+      c.style.animationDuration = dur+'s';
+      c.style.animationDelay = delay+'s';
+      // random horizontal drift using CSS variable via inline transform
+      c.style.transform = `translateX(${(Math.random()*2-1)*30}px)`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), (dur+delay)*1000 + 200);
+    }
+  }
+
+  function openGift(){
+    // animate lid
+    gift.classList.add('opened');
+    // after a short delay, hide gift and show letter
+    setTimeout(()=>{
+      stage.classList.add('hide');
+      letterWrap.style.display='grid';
+      letter.classList.add('show');
+      confettiBurst(140);
+    }, 550);
+  }
+
+  // Click / keyboard open
+  stage.addEventListener('click', openGift);
+  stage.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault(); openGift();
+    }
+  });
+
+  // Buttons
+  btnClose.addEventListener('click', ()=>{
+    letterWrap.style.display='none';
+  });
+  btnConfetti.addEventListener('click', ()=>{
+    confettiBurst(120);
+  });
+
+  // Optional: click outside letter to close
+  letterWrap.addEventListener('click', (e)=>{
+    if(e.target === letterWrap){ letterWrap.style.display='none'; }
+  });
+</script>
+</body>
+</html>
